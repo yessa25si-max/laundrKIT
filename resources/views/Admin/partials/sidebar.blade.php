@@ -1,7 +1,22 @@
 <aside class="sidebar">
-    <a href="{{ route('admin.dashboard') }}" class="sidebar-brand d-flex align-items-center justify-content-center py-2 px-3 rounded-3 bg-white mb-4 text-decoration-none shadow-sm">
+    <a href="{{ route('admin.dashboard') }}" class="sidebar-brand d-flex align-items-center justify-content-center py-2 px-3 rounded-3 bg-white mb-3 text-decoration-none shadow-sm">
         <img src="{{ asset('assets-admin/assets/img/logo/logo.png') }}" alt="laundryKIT" style="height: 36px; width: auto; object-fit: contain;">
     </a>
+
+    <!-- Informasi Akun & Tampilan Name Role di Sidebar Sesuai Perintah Tugas -->
+    <div class="p-2 mb-3 rounded-3 bg-white bg-opacity-10 text-white border border-white border-opacity-10">
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 36px; height: 36px; min-width: 36px;">
+                {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
+            </div>
+            <div class="overflow-hidden">
+                <div class="fw-bold text-white small text-truncate">{{ Auth::user()->name ?? 'Administrator' }}</div>
+                <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.7rem;">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Role: {{ Auth::user()->role ?? 'Admin' }}
+                </span>
+            </div>
+        </div>
+    </div>
 
     <ul class="sidebar-nav">
         <li class="nav-category">Navigasi Utama</li>
@@ -63,7 +78,15 @@
         </li>
     </ul>
 
-    <div class="pt-3 border-top border-secondary text-secondary small">
-        <i class="fa-regular fa-circle-check text-success me-1"></i> Mode Admin Aktif
+    <div class="pt-3 border-top border-secondary text-secondary small d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fa-regular fa-circle-check text-success me-1"></i> Role: <strong class="text-white">{{ Auth::user()->role ?? 'Admin' }}</strong>
+        </div>
+        <form action="{{ route('logout') }}" method="POST" class="d-inline">
+            @csrf
+            <button type="submit" class="btn btn-link text-danger p-0 text-decoration-none small" title="Keluar">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </form>
     </div>
 </aside>

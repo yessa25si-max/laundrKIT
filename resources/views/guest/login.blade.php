@@ -95,7 +95,9 @@
                                     Ingat saya
                                 </label>
                             </div>
-                            <a href="#" class="small text-danger text-decoration-none">Lupa password?</a>
+                            <a href="{{ route('password.request') }}" class="small text-danger text-decoration-none">
+                                <i class="fa-solid fa-key me-1"></i> Lupa password?
+                            </a>
                         </div>
 
                         <!-- Tombol Submit Login -->

@@ -15,11 +15,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        // Akun Admin Pertama (Khusus role Admin tidak ada registrasi, ditambahkan via Seeder)
+        User::updateOrCreate(
             ['email' => 'admin@laundrkit.com'],
             [
                 'name' => 'Admin LaundryKIT',
                 'password' => bcrypt('password'),
+                'role' => 'Admin',
+            ]
+        );
+
+        // Akun Pelanggan Contoh untuk pengujian multi-role
+        User::updateOrCreate(
+            ['email' => 'pelanggan@laundrkit.com'],
+            [
+                'name' => 'Pelanggan LaundrKIT',
+                'password' => bcrypt('password'),
+                'role' => 'Pelanggan',
             ]
         );
 

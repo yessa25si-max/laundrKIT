@@ -5,11 +5,31 @@
     </div>
     <div class="d-flex align-items-center gap-3">
         <div class="text-end d-none d-sm-block">
-            <div class="fw-bold text-dark small">Administrator LaundrKIT</div>
-            <div class="text-muted" style="font-size: 0.75rem;">admin@laundrkit.local</div>
+            <div class="fw-bold text-dark small">{{ Auth::user()->name ?? 'Administrator' }}</div>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.72rem;">
+                <i class="fa-solid fa-shield-halved me-1"></i> Role: {{ Auth::user()->role ?? 'Admin' }}
+            </span>
         </div>
-        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary border" style="width: 40px; height: 40px;">
-            <i class="fa-solid fa-user-tie"></i>
+        <div class="dropdown">
+            <button class="btn p-0 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 40px; height: 40px;">
+                    {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
+                </div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <li class="px-3 py-2 bg-light border-bottom">
+                    <div class="fw-bold small">{{ Auth::user()->name ?? 'Administrator' }}</div>
+                    <div class="text-muted small" style="font-size: 0.75rem;">Role: {{ Auth::user()->role ?? 'Admin' }}</div>
+                </li>
+                <li><a class="dropdown-item" href="{{ url('/') }}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square me-2 text-primary"></i> Halaman Depan</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</button>
+                    </form>
+                </li>
+            </ul>
         </div>
     </div>
 </header>

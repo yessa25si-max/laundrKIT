@@ -56,22 +56,38 @@
                         <i class="fa-solid fa-boxes-stacked me-1"></i> Perlengkapan
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.*') || request()->is('admin*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                        <i class="fa-solid fa-gauge me-1"></i> Admin Panel
-                    </a>
-                </li>
+                @auth
+                    @if(Auth::user()->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.*') || request()->is('admin*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                                <i class="fa-solid fa-gauge me-1"></i> Admin Panel
+                            </a>
+                        </li>
+                    @endif
+                @endauth
             </ul>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 @auth
+                    <!-- Tampilan Name Role di Header Sesuai Perintah Tugas -->
+                    <span class="badge {{ Auth::user()->role === 'Admin' ? 'bg-danger text-white' : 'bg-primary-subtle text-primary border border-primary-subtle' }} px-2 py-1">
+                        <i class="fa-solid {{ Auth::user()->role === 'Admin' ? 'fa-shield-halved' : 'fa-user' }} me-1"></i> Role: {{ Auth::user()->role ?? 'Pelanggan' }}
+                    </span>
+
                     <div class="dropdown">
                         <button class="btn btn-brand-outline dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fa-solid fa-circle-user me-1"></i> {{ Auth::user()->name }}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                            <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2 text-primary"></i> Dashboard Admin</a></li>
-                            <li><hr class="dropdown-divider"></li>
+                            <li class="px-3 py-2 bg-light border-bottom">
+                                <div class="fw-bold small text-dark">{{ Auth::user()->name }}</div>
+                                <div class="text-muted small" style="font-size: 0.75rem;">{{ Auth::user()->email }}</div>
+                                <span class="badge bg-secondary mt-1">Role: {{ Auth::user()->role ?? 'Pelanggan' }}</span>
+                            </li>
+                            @if(Auth::user()->isAdmin())
+                                <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2 text-primary"></i> Dashboard Admin</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            @endif
                             <li>
                                 <form action="{{ route('logout') }}" method="POST" class="d-inline">
                                     @csrf

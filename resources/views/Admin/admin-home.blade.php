@@ -247,6 +247,16 @@
             <img src="{{ asset('assets-admin/assets/img/logo/logo.png') }}" alt="LaundryKIT" style="height: 38px; width: auto;">
         </div>
 
+        <!-- Box Profil & Name Role Pengguna di Sidebar -->
+        <div style="padding: 10px 14px; background: rgba(255,255,255,0.4); border-radius: 10px; margin-bottom: 18px; font-size: 13px; border: 1px solid rgba(201,79,131,0.2);">
+            <div style="font-weight: bold; color: #704457;">{{ Auth::user()->name ?? 'Administrator' }}</div>
+            <div style="margin-top: 4px;">
+                <span style="background: #C94F83; color: white; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">
+                    Role: {{ Auth::user()->role ?? 'Admin' }}
+                </span>
+            </div>
+        </div>
+
         <a href="{{ url('/admin-home') }}" class="active">Dashboard Admin</a>
         
         <div class="sidebar-title">Transaksi & Ulasan</div>
@@ -268,12 +278,23 @@
         <header class="topbar">
             <div>
                 <h1>Dashboard Admin 🎀</h1>
-                <p>Selamat datang di panel Admin LaundryKIT!</p>
+                <p>
+                    Login sebagai: <strong>{{ Auth::user()->name ?? 'Administrator' }}</strong> &bull;
+                    <span style="background: #E98CB4; color: white; padding: 3px 10px; border-radius: 6px; font-weight: bold; font-size: 13px;">
+                        Role: {{ Auth::user()->role ?? 'Admin' }}
+                    </span>
+                </p>
             </div>
-            <div>
+            <div style="display: flex; gap: 10px; align-items: center;">
                 <a href="{{ url('/') }}" class="btn-pink-outline">
                     &larr; Halaman Publik
                 </a>
+                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="btn-pink-outline" style="border-color: #d32f2f; color: #d32f2f; cursor: pointer;">
+                        Logout
+                    </button>
+                </form>
             </div>
         </header>
 

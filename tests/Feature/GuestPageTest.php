@@ -107,7 +107,7 @@ class GuestPageTest extends TestCase
     }
 
     /**
-     * Test proses pendaftaran akun (Register) berhasil menyimpan data pengguna.
+     * Test proses pendaftaran akun (Register) berhasil menyimpan data pengguna dengan role Pelanggan.
      */
     public function test_user_can_register_successfully(): void
     {
@@ -118,10 +118,11 @@ class GuestPageTest extends TestCase
             'password_confirmation' => 'secret123',
         ]);
 
-        $response->assertRedirect('/admin-home');
+        $response->assertRedirect('/');
         $this->assertDatabaseHas('users', [
             'email' => 'budi@example.com',
             'name' => 'Budi Santoso',
+            'role' => 'Pelanggan',
         ]);
         $this->assertAuthenticated();
     }

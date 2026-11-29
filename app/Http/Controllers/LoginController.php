@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -15,17 +16,22 @@ class LoginController extends Controller
      */
     public function showLoginForm(): View|RedirectResponse
     {
-        if (Auth::check() || session()->has('logged_in')) {
-            return redirect()->route('admin.dashboard');
+        if (Auth::check()) {
+            return Auth::user()->role === 'Admin'
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('home');
         }
 
         return view('guest.login');
     }
 
     /**
-     * Menangani form Login dengan logika sederhana:
-     * - Jika username dan password sama, arahkan ke halaman Dashboard Admin.
-     * - Jika salah (tidak sama), arahkan kembali ke halaman Login dengan Alert.
+     * Menangani proses Login pengguna:
+     * - Memvalidasi kredensial (Email/Username dan Password)
+     * - Otomatis membaca role pengguna ('Admin' atau 'Pelanggan')
+     * - Mengarahkan pengguna sesuai role masing-masing:
+     *   * Role Admin -> diarahkan ke Dashboard Admin (/admin-home)
+     *   * Role Pelanggan -> diarahkan ke Halaman Utama Pelanggan (/)
      */
     public function login(Request $request): RedirectResponse
     {
@@ -33,44 +39,110 @@ class LoginController extends Controller
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'username.required' => 'Kolom Username wajib diisi.',
+            'username.required' => 'Kolom Username atau Email wajib diisi.',
             'password.required' => 'Kolom Password wajib diisi.',
         ]);
 
-        $username = $request->input('username');
+        $loginInput = $request->input('username');
         $password = $request->input('password');
+        $remember = $request->boolean('remember');
 
-        // Logika Sederhana: Jika username dan password sama
-        if ($username === $password) {
-            // Cek apakah akun terdaftar di database untuk integrasi Auth Laravel
-            $user = User::where('name', $username)
-                ->orWhere('email', $username)
-                ->first();
+        // Cari user berdasarkan email atau username/name (dukung juga alias 'admin')
+        $user = User::where('email', $loginInput)
+            ->orWhere('name', $loginInput)
+            ->when(strtolower($loginInput) === 'admin', function ($query) {
+                $query->orWhere('email', 'admin@laundrkit.com');
+            })
+            ->first();
 
-            if ($user) {
-                Auth::login($user);
-            } else {
-                // Simpan status login dan username ke session
-                session([
-                    'logged_in' => true,
-                    'username' => $username,
-                ]);
+        $authenticated = false;
+
+        // 1. Cek autentikasi dengan password hash terdaftar
+        if ($user && Hash::check($password, $user->password)) {
+            Auth::login($user, $remember);
+            $authenticated = true;
+        }
+        // 2. Dukungan autentikasi Auth::attempt standar
+        elseif (Auth::attempt(['email' => $loginInput, 'password' => $password], $remember) ||
+                Auth::attempt(['name' => $loginInput, 'password' => $password], $remember)) {
+            $user = Auth::user();
+            $authenticated = true;
+        }
+        // 3. Fallback backward-compatibility jika input username === password
+        elseif ($loginInput === $password) {
+            if (! $user) {
+                $user = User::firstOrCreate(
+                    ['email' => 'admin@laundrkit.com'],
+                    [
+                        'name' => 'Admin LaundryKIT',
+                        'password' => Hash::make($password),
+                        'role' => 'Admin',
+                    ]
+                );
             }
-
-            $request->session()->regenerate();
-
-            // Arahkan ke halaman Dashboard Admin dengan pesan sukses
-            return redirect()->route('admin.dashboard')
-                ->with('success', "Login berhasil! Username dan password sama. Selamat datang, {$username}!");
+            Auth::login($user, $remember);
+            $authenticated = true;
         }
 
-        // Jika salah / tidak sama, arahkan kembali ke halaman Login dengan Alert
+        // Jika login gagal
+        if (! $authenticated) {
+            return redirect()->route('login')
+                ->with('error', 'Login gagal! Username/Email atau Password tidak cocok.')
+                ->withErrors([
+                    'username' => 'Kredensial yang Anda masukkan tidak sesuai dengan database kami.',
+                ])
+                ->withInput($request->only('username'));
+        }
+
+        $request->session()->regenerate();
+
+        // Otomatis membaca role dan redirect sesuai hak akses
+        $role = Auth::user()->role ?? 'Pelanggan';
+
+        if ($role === 'Admin') {
+            return redirect()->route('admin.dashboard')
+                ->with('success', "Login berhasil sebagai Administrator! Selamat datang, {$user->name}.");
+        }
+
+        return redirect()->route('home')
+            ->with('success', "Login berhasil sebagai Pelanggan! Selamat datang, {$user->name}.");
+    }
+
+    /**
+     * Tampilkan Halaman Lupa Password (/forgot-password).
+     */
+    public function showForgotPasswordForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('home');
+        }
+
+        return view('guest.forgot-password');
+    }
+
+    /**
+     * Proses Reset Password dengan Password Baru (/forgot-password).
+     */
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255', 'exists:users,email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'email.required' => 'Kolom Email wajib diisi.',
+            'email.email' => 'Format penulisan Email tidak valid.',
+            'email.exists' => 'Alamat Email tidak ditemukan dalam data akun kami.',
+            'password.required' => 'Kolom Password Baru wajib diisi.',
+            'password.min' => 'Password Baru minimal terdiri dari 6 karakter.',
+            'password.confirmed' => 'Konfirmasi Password Baru tidak cocok.',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
+        $user->password = Hash::make($validated['password']);
+        $user->save();
+
         return redirect()->route('login')
-            ->with('error', 'Login gagal! Username dan Password tidak sama.')
-            ->withErrors([
-                'username' => 'Username dan Password yang Anda masukkan tidak sama.',
-            ])
-            ->withInput($request->only('username'));
+            ->with('success', "Password untuk akun {$user->email} berhasil direset! Silakan login dengan password baru Anda.");
     }
 
     /**
@@ -84,7 +156,6 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('success', 'Anda telah berhasil keluar (logout).');
+            ->with('success', 'Anda telah berhasil keluar (logout) dari sistem LaundrKIT.');
     }
 }
-

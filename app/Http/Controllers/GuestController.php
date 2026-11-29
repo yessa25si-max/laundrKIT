@@ -121,8 +121,10 @@ class GuestController extends Controller
      */
     public function register(): View|RedirectResponse
     {
-        if (Auth::check() || session()->has('logged_in')) {
-            return redirect()->route('admin.dashboard');
+        if (Auth::check()) {
+            return Auth::user()->role === 'Admin'
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('home');
         }
 
         return view('guest.register');
@@ -130,6 +132,7 @@ class GuestController extends Controller
 
     /**
      * Proses pendaftaran akun pengguna baru (/register).
+     * Sesuai ketentuan: Pengguna yang mendaftar otomatis mendapat role "Pelanggan".
      */
     public function storeRegister(Request $request): RedirectResponse
     {
@@ -147,17 +150,19 @@ class GuestController extends Controller
             'password.confirmed' => 'Konfirmasi Confirm Password tidak cocok dengan Password.',
         ]);
 
+        // Otomatis menetapkan role sebagai 'Pelanggan'
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'Pelanggan',
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('admin.dashboard')
-            ->with('success', 'Pendaftaran akun berhasil! Selamat datang di LaundrKIT, '.$user->name.'.');
+        return redirect()->route('home')
+            ->with('success', 'Pendaftaran akun berhasil! Anda terdaftar sebagai Pelanggan. Selamat datang di LaundrKIT, '.$user->name.'.');
     }
 
     /**

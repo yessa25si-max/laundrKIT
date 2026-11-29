@@ -43,6 +43,14 @@ Route::post('/authenticate', [LoginController::class, 'login'])->name('login.aut
 Route::get('/register', [GuestController::class, 'register'])->name('register');
 Route::post('/register', [GuestController::class, 'storeRegister'])->name('register.store');
 
+// ==========================================
+// HALAMAN LUPA PASSWORD (RESET PASSWORD)
+// ==========================================
+Route::get('/forgot-password', [LoginController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::get('/lupa-password', [LoginController::class, 'showForgotPasswordForm']);
+Route::post('/forgot-password', [LoginController::class, 'resetPassword'])->name('password.update');
+Route::post('/lupa-password', [LoginController::class, 'resetPassword']);
+
 // Logout Pengguna
 Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])->name('logout');
 
@@ -50,16 +58,18 @@ Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])->na
 // TAMPILAN ADMIN & CRUD MASTER DATA
 // ==========================================
 
-// Halaman Admin Dashboard (Mendukung semua variasi URL agar tidak Not Found)
-Route::get('/admin-home', [AdminController::class, 'index'])->name('admin.dashboard');
-Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
-Route::get('/admin/home', [AdminController::class, 'index']);
-Route::get('/admin/dashboard', [AdminController::class, 'index']);
-Route::get('/adminhome', [AdminController::class, 'index']);
+// Halaman Admin Dashboard dilindungi dengan Authorization Role Middleware (Hanya role Admin)
+Route::middleware(['role:Admin'])->group(function () {
+    Route::get('/admin-home', [AdminController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/admin/home', [AdminController::class, 'index']);
+    Route::get('/admin/dashboard', [AdminController::class, 'index']);
+    Route::get('/adminhome', [AdminController::class, 'index']);
 
-// Modul CRUD User (Pengguna) Lengkap
-Route::resource('user', UserController::class);
-Route::resource('users', UserController::class);
+    // Modul CRUD User (Pengguna) Lengkap
+    Route::resource('user', UserController::class);
+    Route::resource('users', UserController::class);
+});
 
 // 3 Modul Master Data (Tanpa Relasi) dengan CRUD Lengkap
 Route::resource('pelanggan', PelangganController::class);
