@@ -53,9 +53,13 @@
                         </td>
                         <td>
                             <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px;">
-                                    {{ strtoupper(substr($item->name, 0, 1)) }}
-                                </div>
+                                @if($item->profile_image_url)
+                                    <img src="{{ $item->profile_image_url }}" alt="Foto {{ $item->name }}" class="rounded-circle object-fit-cover border" style="width: 40px; height: 40px;">
+                                @else
+                                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px;">
+                                        {{ strtoupper(substr($item->name, 0, 1)) }}
+                                    </div>
+                                @endif
                                 <div>
                                     <span class="fw-semibold text-dark d-block">{{ $item->name }}</span>
                                     <small class="text-muted">ID: #{{ $item->id }}</small>

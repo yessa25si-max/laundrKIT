@@ -75,8 +75,13 @@
                     </span>
 
                     <div class="dropdown">
-                        <button class="btn btn-brand-outline dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa-solid fa-circle-user me-1"></i> {{ Auth::user()->name }}
+                        <button class="btn btn-brand-outline dropdown-toggle btn-sm d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @if(Auth::user()->profile_image_url)
+                                <img src="{{ Auth::user()->profile_image_url }}" alt="Foto {{ Auth::user()->name }}" class="rounded-circle object-fit-cover" style="width: 22px; height: 22px;">
+                            @else
+                                <i class="fa-solid fa-circle-user"></i>
+                            @endif
+                            <span>{{ Auth::user()->name }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <li class="px-3 py-2 bg-light border-bottom">
@@ -84,8 +89,11 @@
                                 <div class="text-muted small" style="font-size: 0.75rem;">{{ Auth::user()->email }}</div>
                                 <span class="badge bg-secondary mt-1">Role: {{ Auth::user()->role ?? 'Pelanggan' }}</span>
                             </li>
+                            <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fa-solid fa-camera me-2 text-danger"></i> Profil & Foto</a></li>
                             @if(Auth::user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2 text-primary"></i> Dashboard Admin</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            @else
                                 <li><hr class="dropdown-divider"></li>
                             @endif
                             <li>

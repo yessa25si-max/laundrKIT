@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Layanan;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Services\PasswordSetupService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class GuestController extends Controller
 {
@@ -53,7 +56,12 @@ class GuestController extends Controller
             ->take(6)
             ->get();
 
-        return view('guest.home', compact('latestTransaksi', 'searchResult', 'listTestimoni'));
+        // 3. Data Produk / Layanan beserta galeri gambarnya via Eloquent (with 'images')
+        $layanans = Layanan::with('images')
+            ->orderBy('layanan_id')
+            ->get();
+
+        return view('guest.home', compact('latestTransaksi', 'searchResult', 'listTestimoni', 'layanans'));
     }
 
     /**
@@ -132,37 +140,60 @@ class GuestController extends Controller
 
     /**
      * Proses pendaftaran akun pengguna baru (/register).
-     * Sesuai ketentuan: Pengguna yang mendaftar otomatis mendapat role "Pelanggan".
+     * Sesuai ketentuan: Pengguna yang mendaftar otomatis mendapat role "Pelanggan",
+     * sistem mengirim email berisi link pengaturan password bertoken aman + masa berlaku,
+     * serta memberikan notifikasi apabila email berhasil atau gagal dikirim.
      */
-    public function storeRegister(Request $request): RedirectResponse
+    public function storeRegister(Request $request, PasswordSetupService $passwordSetupService): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Kolom Name wajib diisi.',
             'email.required' => 'Kolom Email wajib diisi.',
             'email.email' => 'Format Email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
-            'password.required' => 'Kolom Password wajib diisi.',
             'password.min' => 'Password minimal terdiri dari 6 karakter.',
             'password.confirmed' => 'Konfirmasi Confirm Password tidak cocok dengan Password.',
         ]);
 
+        $hasPassword = filled($validated['password'] ?? null);
+        $email = Str::lower(trim($validated['email']));
+
         // Otomatis menetapkan role sebagai 'Pelanggan'
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'email' => $email,
+            'password' => $hasPassword ? Hash::make($validated['password']) : null,
             'role' => 'Pelanggan',
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
+        $mailResult = $passwordSetupService->sendSetupLink($user);
 
-        return redirect()->route('home')
-            ->with('success', 'Pendaftaran akun berhasil! Anda terdaftar sebagai Pelanggan. Selamat datang di LaundrKIT, '.$user->name.'.');
+        if ($hasPassword) {
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            if ($mailResult['sent']) {
+                return redirect()->route('home')
+                    ->with('success', 'Pendaftaran akun berhasil! Email verifikasi & link pengaturan password berhasil dikirim ke '.$user->email.'.');
+            }
+
+            return redirect()->route('home')
+                ->with('success', 'Pendaftaran akun berhasil! Anda terdaftar sebagai Pelanggan. Selamat datang di LaundrKIT, '.$user->name.'.')
+                ->with('warning', 'Notifikasi Email: Email link pengaturan password gagal dikirim ke '.$user->email.'. Periksa konfigurasi SMTP.');
+        }
+
+        if ($mailResult['sent']) {
+            return redirect()->route('login')
+                ->with('success', 'Pendaftaran berhasil! Email berisi link untuk membuat password telah dikirim ke '.$user->email.' (berlaku 60 menit).');
+        }
+
+        return redirect()->route('register')
+            ->withInput($request->only('name', 'email'))
+            ->with('error', 'Akun berhasil dibuat, namun email link pembuatan password gagal dikirim ke '.$user->email.'. Silakan periksa konfigurasi SMTP lalu kirim ulang link.');
     }
 
     /**

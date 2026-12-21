@@ -51,6 +51,25 @@
             <label class="text-muted small">Keterangan / Fasilitas</label>
             <p class="text-dark mb-0">{{ $layanan->deskripsi ?? 'Tidak ada keterangan tambahan.' }}</p>
         </div>
+        <div class="col-12">
+            <label class="text-muted small d-block mb-2">Galeri Gambar Produk / Layanan ({{ $layanan->images->count() }} Foto)</label>
+            @if($layanan->images->isNotEmpty())
+                <div class="row g-3">
+                    @foreach($layanan->images as $image)
+                        <div class="col-6 col-sm-4 col-md-3">
+                            <div class="border rounded-3 overflow-hidden bg-light">
+                                <img src="{{ $image->url }}"
+                                     alt="{{ $image->original_name ?? $layanan->nama_layanan }}"
+                                     class="w-100 object-fit-cover"
+                                     style="height: 150px;">
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-muted small mb-0">Belum ada gambar yang diunggah untuk layanan ini.</p>
+            @endif
+        </div>
     </div>
 </div>
 @endsection

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'google_id', 'avatar', 'profile_image', 'password', 'role', 'email_verified_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -25,8 +25,12 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
+        'avatar',
+        'profile_image',
         'password',
         'role',
+        'email_verified_at',
     ];
 
     /**
@@ -43,6 +47,22 @@ class User extends Authenticatable
     public function isPelanggan(): bool
     {
         return $this->role === 'Pelanggan';
+    }
+
+    /**
+     * Dapatkan URL foto profil pengguna (prioritas upload lokal, lalu avatar OAuth).
+     */
+    public function getProfileImageUrlAttribute(): ?string
+    {
+        if (! empty($this->profile_image)) {
+            return asset('storage/'.$this->profile_image);
+        }
+
+        if (! empty($this->avatar)) {
+            return $this->avatar;
+        }
+
+        return null;
     }
 
     /**

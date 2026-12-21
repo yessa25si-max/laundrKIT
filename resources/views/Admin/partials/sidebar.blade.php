@@ -6,9 +6,13 @@
     <!-- Informasi Akun & Tampilan Name Role di Sidebar Sesuai Perintah Tugas -->
     <div class="p-2 mb-3 rounded-3 bg-white bg-opacity-10 text-white border border-white border-opacity-10">
         <div class="d-flex align-items-center gap-2">
-            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 36px; height: 36px; min-width: 36px;">
-                {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
-            </div>
+            @if(Auth::user()?->profile_image_url)
+                <img src="{{ Auth::user()->profile_image_url }}" alt="Foto {{ Auth::user()->name }}" class="rounded-circle object-fit-cover border shadow-sm" style="width: 36px; height: 36px; min-width: 36px;">
+            @else
+                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 36px; height: 36px; min-width: 36px;">
+                    {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
+                </div>
+            @endif
             <div class="overflow-hidden">
                 <div class="fw-bold text-white small text-truncate">{{ Auth::user()->name ?? 'Administrator' }}</div>
                 <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.7rem;">

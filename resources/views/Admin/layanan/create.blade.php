@@ -24,7 +24,9 @@
 </div>
 
 <div class="card card-custom p-4">
-    <form action="{{ route('layanan.store') }}" method="POST">
+    <form action="{{ route('layanan.store') }}"
+        method="POST"
+        enctype="multipart/form-data">
         @csrf
         <div class="row g-3">
             <!-- Kode Layanan -->
@@ -127,6 +129,29 @@
                 @enderror
             </div>
 
+            <!-- Multiple Upload Gambar Produk / Layanan -->
+            <div class="col-12">
+                <label for="images" class="form-label fw-semibold">
+                    Galeri Gambar Layanan (Bisa Upload Lebih Dari 1)
+                </label>
+                <input type="file"
+                       class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
+                       id="images"
+                       name="images[]"
+                       multiple
+                       accept="image/jpeg,image/png,image/webp">
+                @error('images')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                @error('images.*')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+                <div class="form-text text-muted">
+                    <i class="fa-solid fa-images me-1"></i>Pilih satu atau beberapa gambar sekaligus (JPG, JPEG, PNG, WEBP, maks. 2 MB/file). Gambar akan ditampilkan di halaman Guest.
+                </div>
+                <div id="imagesPreview" class="row g-2 mt-2"></div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="col-12 mt-4 pt-3 border-top d-flex gap-2">
                 <button type="submit" class="btn btn-brand px-4">
@@ -138,3 +163,25 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('images')?.addEventListener('change', function (event) {
+        const container = document.getElementById('imagesPreview');
+        if (!container) {
+            return;
+        }
+        container.innerHTML = '';
+        Array.from(event.target.files).forEach(function (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-sm-3 col-md-2';
+                col.innerHTML = '<div class="border rounded-3 overflow-hidden bg-light"><img src="' + e.target.result + '" alt="Preview" class="w-100 object-fit-cover" style="height: 90px;"></div>';
+                container.appendChild(col);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+@endpush

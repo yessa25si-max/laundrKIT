@@ -18,6 +18,35 @@
                         <p class="text-muted small">Lengkapi data berikut untuk membuat akun di LaundrKIT</p>
                     </div>
 
+                    @if (session('error'))
+                        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3 d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation me-2 fs-5 text-danger"></i>
+                            <div><strong>Gagal!</strong> {{ session('error') }}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @if (session('warning'))
+                        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm mb-3 d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-circle-exclamation me-2 fs-5 text-warning"></i>
+                            <div>{{ session('warning') }}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @if (session('success'))
+                        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3 d-flex align-items-center" role="alert">
+                            <i class="fa-solid fa-circle-check me-2 fs-5 text-success"></i>
+                            <div><strong>Berhasil!</strong> {{ session('success') }}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    <div class="p-2 mb-3 bg-light rounded text-muted small border">
+                        <i class="fa-solid fa-envelope-circle-check text-danger me-1"></i>
+                        <strong>Aktivasi via Email:</strong> Setelah mendaftar, sistem akan mengirimkan email berisi <strong>link aman</strong> (berlaku 60 menit) untuk membuat atau mengatur password Anda.
+                    </div>
+
                     <!-- Formulir Register (/register) -->
                     <form action="{{ url('/register') }}" method="POST">
                         @csrf
@@ -63,10 +92,10 @@
                             </div>
                         </div>
 
-                        <!-- Inputan 3: Password -->
+                        <!-- Inputan 3: Password (Opsional - dapat diatur lewat link email) -->
                         <div class="mb-3">
                             <label for="password" class="form-label">
-                                <i class="fa-solid fa-key me-1 text-danger"></i> Password
+                                <i class="fa-solid fa-key me-1 text-danger"></i> Password <span class="text-muted fw-normal small">(Opsional - bisa diatur via email)</span>
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
@@ -74,8 +103,7 @@
                                        name="password"
                                        id="password"
                                        class="form-control form-control-guest @error('password') is-invalid @enderror"
-                                       placeholder="Minimal 6 karakter"
-                                       required>
+                                       placeholder="Kosongkan jika ingin membuat password via link email">
                                 @error('password')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -93,8 +121,7 @@
                                        name="password_confirmation"
                                        id="password_confirmation"
                                        class="form-control form-control-guest @error('password_confirmation') is-invalid @enderror"
-                                       placeholder="Ulangi konfirmasi password Anda"
-                                       required>
+                                       placeholder="Ulangi konfirmasi password Anda (jika diisi)">
                                 @error('password_confirmation')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror

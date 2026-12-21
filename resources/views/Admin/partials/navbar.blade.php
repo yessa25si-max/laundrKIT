@@ -12,15 +12,22 @@
         </div>
         <div class="dropdown">
             <button class="btn p-0 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 40px; height: 40px;">
-                    {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
-                </div>
+                @if(Auth::user()?->profile_image_url)
+                    <img src="{{ Auth::user()->profile_image_url }}" alt="Foto {{ Auth::user()->name }}" class="rounded-circle object-fit-cover border shadow-sm" style="width: 40px; height: 40px;">
+                @else
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 40px; height: 40px;">
+                        {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
+                    </div>
+                @endif
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                 <li class="px-3 py-2 bg-light border-bottom">
                     <div class="fw-bold small">{{ Auth::user()->name ?? 'Administrator' }}</div>
                     <div class="text-muted small" style="font-size: 0.75rem;">Role: {{ Auth::user()->role ?? 'Admin' }}</div>
                 </li>
+                @auth
+                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fa-solid fa-camera me-2 text-danger"></i> Profil & Foto</a></li>
+                @endauth
                 <li><a class="dropdown-item" href="{{ url('/') }}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square me-2 text-primary"></i> Halaman Depan</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>

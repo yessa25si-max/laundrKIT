@@ -31,6 +31,7 @@
                 <tr>
                     <th style="width: 50px;">#</th>
                     <th>Kode</th>
+                    <th>Gambar</th>
                     <th>Nama Layanan</th>
                     <th>Kategori</th>
                     <th>Tarif / Harga</th>
@@ -45,6 +46,21 @@
                         <td class="text-muted">{{ $loop->iteration }}</td>
                         <td>
                             <span class="badge bg-dark-subtle text-dark border font-monospace">{{ $item->kode_layanan }}</span>
+                        </td>
+                        <td>
+                            @if($item->images->isNotEmpty())
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ $item->images->first()->url }}"
+                                         alt="{{ $item->nama_layanan }}"
+                                         class="rounded border object-fit-cover"
+                                         style="width: 44px; height: 44px;">
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                        {{ $item->images->count() }} foto
+                                    </span>
+                                </div>
+                            @else
+                                <span class="text-muted small"><i class="fa-regular fa-image me-1"></i>0 foto</span>
+                            @endif
                         </td>
                         <td>
                             <div class="fw-semibold text-dark">{{ $item->nama_layanan }}</div>
@@ -74,6 +90,9 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ route('layanan.show', $item->layanan_id) }}" class="btn btn-outline-info" title="Lihat Detail & Galeri">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
                                 <a href="{{ route('layanan.edit', $item->layanan_id) }}" class="btn btn-outline-primary" title="Edit Data">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
@@ -89,7 +108,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <div class="mb-2"><i class="fa-solid fa-jug-detergent fs-1 text-secondary opacity-50"></i></div>
                             <p class="mb-1 fw-semibold">Belum ada paket layanan.</p>
                             <a href="{{ route('layanan.create') }}" class="btn btn-sm btn-brand mt-2">Tambah Layanan Baru</a>

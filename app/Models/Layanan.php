@@ -25,6 +25,16 @@ class Layanan extends Model
     ];
 
     /**
+     * Relasi ke gambar-gambar layanan (One-to-Many).
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(LayananImage::class, 'layanan_id', 'layanan_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /**
      * Relasi ke transaksi yang menggunakan layanan ini (One-to-Many).
      */
     public function transaksi(): HasMany

@@ -29,9 +29,13 @@
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card card-custom p-4 text-center">
-            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center text-primary mx-auto mb-3 border shadow-sm" style="width: 88px; height: 88px; font-size: 2.5rem;">
-                <i class="fa-solid fa-user-shield"></i>
-            </div>
+            @if($user->profile_image_url)
+                <img src="{{ $user->profile_image_url }}" alt="Foto {{ $user->name }}" class="rounded-circle object-fit-cover mx-auto mb-3 border shadow-sm" style="width: 96px; height: 96px;">
+            @else
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center text-primary mx-auto mb-3 border shadow-sm" style="width: 88px; height: 88px; font-size: 2.5rem;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+            @endif
             <h4 class="fw-bold text-dark mb-1">{{ $user->name }}</h4>
             <p class="text-muted mb-3">{{ $user->email }}</p>
             <div>

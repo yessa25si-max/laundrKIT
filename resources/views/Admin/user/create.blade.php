@@ -30,7 +30,7 @@
         </h5>
     </div>
 
-    <form action="{{ route('user.store') }}" method="POST">
+    <form action="{{ route('user.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         {{-- Menggunakan Partial View Form --}}

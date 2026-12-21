@@ -105,7 +105,7 @@
     </section>
 
     <!-- Layanan Kami Section -->
-    <section class="py-5" style="background-color: #FFF8FB;">
+    <section id="layanan" class="py-5" style="background-color: #FFF8FB;">
         <div class="container py-4">
             <div class="text-center mb-5">
                 <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-semibold mb-2">Pilihan Paket</span>
@@ -114,41 +114,105 @@
             </div>
 
             <div class="row g-4">
-                <div class="col-md-6 col-lg-3">
-                    <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-                        <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-shirt"></i></div>
-                        <h5 class="fw-bold">Cuci Lipat Kiloan</h5>
-                        <p class="text-muted small">Solusi hemat harian pakaian santai, celana, kaos, dan handuk.</p>
-                        <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 6.000 / kg</div>
-                    </div>
-                </div>
+                @forelse($layanans as $item)
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 rounded-4 shadow-sm overflow-hidden h-100 bg-white">
+                            @if($item->images->count() > 1)
+                                <div id="layananCarousel{{ $item->layanan_id }}" class="carousel slide position-relative" data-bs-ride="carousel">
+                                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 end-0 m-2" style="z-index: 2;">
+                                        <i class="fa-solid fa-images me-1"></i>{{ $item->images->count() }} Foto
+                                    </span>
+                                    <div class="carousel-indicators">
+                                        @foreach($item->images as $idx => $img)
+                                            <button type="button"
+                                                    data-bs-target="#layananCarousel{{ $item->layanan_id }}"
+                                                    data-bs-slide-to="{{ $idx }}"
+                                                    class="{{ $idx === 0 ? 'active' : '' }}"
+                                                    aria-current="{{ $idx === 0 ? 'true' : 'false' }}"
+                                                    aria-label="Slide {{ $idx + 1 }}"></button>
+                                        @endforeach
+                                    </div>
+                                    <div class="carousel-inner">
+                                        @foreach($item->images as $idx => $img)
+                                            <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+                                                <img src="{{ $img->url }}"
+                                                     class="d-block w-100 object-fit-cover"
+                                                     alt="{{ $item->nama_layanan }} - Foto {{ $idx + 1 }}"
+                                                     style="height: 210px;">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#layananCarousel{{ $item->layanan_id }}" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#layananCarousel{{ $item->layanan_id }}" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                </div>
+                            @elseif($item->images->count() === 1)
+                                <img src="{{ $item->images->first()->url }}"
+                                     class="w-100 object-fit-cover"
+                                     alt="{{ $item->nama_layanan }}"
+                                     style="height: 210px;">
+                            @else
+                                <div class="d-flex align-items-center justify-content-center bg-danger-subtle text-danger" style="height: 210px;">
+                                    <i class="fa-solid fa-jug-detergent" style="font-size: 3rem;"></i>
+                                </div>
+                            @endif
 
-                <div class="col-md-6 col-lg-3">
-                    <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-                        <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-temperature-arrow-up"></i></div>
-                        <h5 class="fw-bold">Cuci + Setrika Uap</h5>
-                        <p class="text-muted small">Cucian ekstra licin, wangi maksimal, dan siap langsung pakai kerja.</p>
-                        <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 9.000 / kg</div>
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1">{{ $item->kategori }}</span>
+                                    <span class="text-muted small"><i class="fa-regular fa-clock me-1"></i>{{ $item->durasi_jam }} Jam</span>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-2">{{ $item->nama_layanan }}</h5>
+                                <p class="text-muted small mb-3">{{ $item->deskripsi ?: 'Layanan perawatan pakaian bersih, higienis, dan wangi.' }}</p>
+                                <div class="mt-auto pt-3 border-top fw-bold text-danger">
+                                    Rp {{ number_format($item->harga, 0, ',', '.') }}
+                                    <span class="text-muted fw-normal small">/ {{ $item->satuan }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                @empty
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+                            <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-shirt"></i></div>
+                            <h5 class="fw-bold">Cuci Lipat Kiloan</h5>
+                            <p class="text-muted small">Solusi hemat harian pakaian santai, celana, kaos, dan handuk.</p>
+                            <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 6.000 / kg</div>
+                        </div>
+                    </div>
 
-                <div class="col-md-6 col-lg-3">
-                    <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-                        <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-couch"></i></div>
-                        <h5 class="fw-bold">Bed Cover & Selimut</h5>
-                        <p class="text-muted small">Dicuci dengan tabung drum kapasitas besar agar debu tungau tuntas hilang.</p>
-                        <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 25.000 / pcs</div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+                            <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-temperature-arrow-up"></i></div>
+                            <h5 class="fw-bold">Cuci + Setrika Uap</h5>
+                            <p class="text-muted small">Cucian ekstra licin, wangi maksimal, dan siap langsung pakai kerja.</p>
+                            <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 9.000 / kg</div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-md-6 col-lg-3">
-                    <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-                        <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-vest"></i></div>
-                        <h5 class="fw-bold">Dry Cleaning Jas & Gaun</h5>
-                        <p class="text-muted small">Perawatan spesial kain halus, batik sutra, jas formal, dan kebaya.</p>
-                        <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 35.000 / pcs</div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+                            <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-couch"></i></div>
+                            <h5 class="fw-bold">Bed Cover & Selimut</h5>
+                            <p class="text-muted small">Dicuci dengan tabung drum kapasitas besar agar debu tungau tuntas hilang.</p>
+                            <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 25.000 / pcs</div>
+                        </div>
                     </div>
-                </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
+                            <div class="text-danger fs-1 mb-3"><i class="fa-solid fa-vest"></i></div>
+                            <h5 class="fw-bold">Dry Cleaning Jas & Gaun</h5>
+                            <p class="text-muted small">Perawatan spesial kain halus, batik sutra, jas formal, dan kebaya.</p>
+                            <div class="mt-auto pt-3 border-top fw-bold text-danger">Mulai Rp 35.000 / pcs</div>
+                        </div>
+                    </div>
+                @endforelse
             </div>
         </div>
     </section>

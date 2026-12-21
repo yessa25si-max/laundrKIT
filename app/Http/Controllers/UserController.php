@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -37,6 +38,7 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|string|email|max:150|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
+            'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
             'name.max' => 'Nama pengguna maksimal 100 karakter.',
@@ -46,12 +48,21 @@ class UserController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal harus 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'profile_image.image' => 'File foto profil harus berupa gambar.',
+            'profile_image.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'profile_image.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
+
+        $profileImagePath = null;
+        if ($request->hasFile('profile_image')) {
+            $profileImagePath = $request->file('profile_image')->store('profile-images', 'public');
+        }
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'profile_image' => $profileImagePath,
         ]);
 
         return redirect()
@@ -90,6 +101,8 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|string|email|max:150|unique:users,email,'.$user->id.',id',
             'password' => 'nullable|string|min:6|confirmed',
+            'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_profile_image' => ['nullable', 'boolean'],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
             'name.max' => 'Nama pengguna maksimal 100 karakter.',
@@ -98,6 +111,9 @@ class UserController extends Controller
             'email.unique' => 'Email ini sudah digunakan oleh pengguna lain.',
             'password.min' => 'Password baru minimal harus 6 karakter.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'profile_image.image' => 'File foto profil harus berupa gambar.',
+            'profile_image.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'profile_image.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
         $updateData = [
@@ -105,8 +121,21 @@ class UserController extends Controller
             'email' => $validated['email'],
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        if ($request->boolean('remove_profile_image') && $user->profile_image) {
+            Storage::disk('public')->delete($user->profile_image);
+            $updateData['profile_image'] = null;
+        }
+
+        if ($request->hasFile('profile_image')) {
+            if ($user->profile_image) {
+                Storage::disk('public')->delete($user->profile_image);
+            }
+
+            $updateData['profile_image'] = $request->file('profile_image')->store('profile-images', 'public');
         }
 
         $user->update($updateData);
@@ -123,6 +152,10 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $userName = $user->name;
+
+        if ($user->profile_image) {
+            Storage::disk('public')->delete($user->profile_image);
+        }
 
         // Cegah menghapus user jika merupakan satu-satunya akun atau akun admin utama jika diinginkan
         $user->delete();

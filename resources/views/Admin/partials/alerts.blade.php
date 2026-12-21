@@ -11,6 +11,19 @@
     </div>
 @endif
 
+{{-- Flash Message Warning --}}
+@if(session('warning'))
+    <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation fs-5"></i>
+            <div>
+                <strong>Perhatian!</strong> {{ session('warning') }}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 {{-- Flash Message Error --}}
 @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">

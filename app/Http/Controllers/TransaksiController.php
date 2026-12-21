@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TransaksiSelesaiMail;
 use App\Models\Layanan;
 use App\Models\Pelanggan;
 use App\Models\Transaksi;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -80,11 +83,22 @@ class TransaksiController extends Controller
             $validated['total_biaya'] = (int) round($selectedLayanan->harga * (float) $validated['berat_jumlah']);
         }
 
-        Transaksi::create($validated);
+        $transaksi = Transaksi::create($validated);
 
-        return redirect()
-            ->route('transaksi.index')
-            ->with('success', 'Transaksi Laundry baru berhasil dicatat menggunakan Eloquent ORM!');
+        $redirect = redirect()->route('transaksi.index');
+        $successMessage = 'Transaksi Laundry baru berhasil dicatat menggunakan Eloquent ORM!';
+
+        if ($transaksi->status === 'Selesai') {
+            $emailResult = $this->sendOrderReadyNotification($transaksi);
+
+            if ($emailResult['sent']) {
+                $successMessage .= " Email notifikasi cucian selesai berhasil dikirim ke {$emailResult['recipient']}.";
+            } elseif ($emailResult['recipient'] !== null) {
+                $redirect->with('warning', "Transaksi disimpan, namun email notifikasi ke {$emailResult['recipient']} gagal dikirim.");
+            }
+        }
+
+        return $redirect->with('success', $successMessage);
     }
 
     /**
@@ -129,11 +143,55 @@ class TransaksiController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $previousStatus = $transaksi->status;
         $transaksi->update($validated);
 
-        return redirect()
-            ->route('transaksi.index')
-            ->with('success', "Transaksi #{$transaksi->kode_transaksi} berhasil diperbarui dengan Eloquent ORM!");
+        $redirect = redirect()->route('transaksi.index');
+        $successMessage = "Transaksi #{$transaksi->kode_transaksi} berhasil diperbarui dengan Eloquent ORM!";
+
+        // Kondisi Custom: Kirim email otomatis saat status berubah menjadi 'Selesai' (Siap Diambil)
+        if ($previousStatus !== 'Selesai' && $transaksi->status === 'Selesai') {
+            $emailResult = $this->sendOrderReadyNotification($transaksi);
+
+            if ($emailResult['sent']) {
+                $successMessage .= " Email notifikasi cucian selesai berhasil dikirim ke {$emailResult['recipient']}.";
+            } elseif ($emailResult['recipient'] !== null) {
+                $redirect->with('warning', "Status transaksi diperbarui, namun email notifikasi ke {$emailResult['recipient']} gagal dikirim.");
+            }
+        }
+
+        return $redirect->with('success', $successMessage);
+    }
+
+    /**
+     * Kirim email otomatis ke pelanggan ketika cucian selesai & siap diambil.
+     *
+     * @return array{sent: bool, recipient: ?string}
+     */
+    private function sendOrderReadyNotification(Transaksi $transaksi): array
+    {
+        $transaksi->loadMissing(['pelanggan', 'layanan']);
+        $recipient = $transaksi->pelanggan?->email;
+
+        if (empty($recipient)) {
+            return ['sent' => false, 'recipient' => null];
+        }
+
+        $trackingUrl = route('home').'?tracking_code='.urlencode($transaksi->kode_transaksi).'#tracking';
+
+        try {
+            Mail::to($recipient)->send(new TransaksiSelesaiMail($transaksi, $trackingUrl));
+
+            return ['sent' => true, 'recipient' => $recipient];
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email notifikasi transaksi selesai', [
+                'kode_transaksi' => $transaksi->kode_transaksi,
+                'email' => $recipient,
+                'message' => $e->getMessage(),
+            ]);
+
+            return ['sent' => false, 'recipient' => $recipient];
+        }
     }
 
     /**

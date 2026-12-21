@@ -57,8 +57,15 @@ class LoginController extends Controller
 
         $authenticated = false;
 
+        // 0. Jika user terdaftar belum membuat password (misalnya baru daftar via link email atau Google OAuth)
+        if ($user && empty($user->password) && $loginInput !== $password) {
+            return redirect()->route('login')
+                ->with('error', 'Akun ini belum memiliki password. Silakan cek email untuk link pembuatan password atau gunakan Login With Google.')
+                ->withInput($request->only('username'));
+        }
+
         // 1. Cek autentikasi dengan password hash terdaftar
-        if ($user && Hash::check($password, $user->password)) {
+        if ($user && ! empty($user->password) && Hash::check($password, $user->password)) {
             Auth::login($user, $remember);
             $authenticated = true;
         }

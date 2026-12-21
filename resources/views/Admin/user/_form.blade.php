@@ -85,4 +85,40 @@
             @enderror
         </div>
     </div>
+
+    <!-- Foto Profil (Single File Upload) -->
+    <div class="col-12">
+        <label for="profile_image" class="form-label fw-semibold">
+            Foto Profil (Opsional)
+        </label>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            @if(($isEdit ?? false) && !empty($user->profile_image_url))
+                <img src="{{ $user->profile_image_url }}"
+                     alt="Foto {{ $user->name }}"
+                     class="rounded-circle object-fit-cover border shadow-sm"
+                     style="width: 64px; height: 64px;">
+            @endif
+            <div class="flex-grow-1">
+                <input type="file"
+                       class="form-control @error('profile_image') is-invalid @enderror"
+                       id="profile_image"
+                       name="profile_image"
+                       accept="image/jpeg,image/png,image/webp">
+                @error('profile_image')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                <div class="form-text text-muted">
+                    <i class="fa-solid fa-image me-1"></i>Format: JPG, JPEG, PNG, WEBP (maks. 2 MB).
+                </div>
+                @if(($isEdit ?? false) && !empty($user->profile_image))
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" value="1" id="remove_profile_image" name="remove_profile_image">
+                        <label class="form-check-label text-danger small" for="remove_profile_image">
+                            Hapus foto profil saat ini
+                        </label>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
 </div>
